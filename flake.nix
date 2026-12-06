@@ -41,7 +41,7 @@
                   "rust-docs"
                 ];
               })
-              sqlite
+              hyperfine
             ];
           };
         };

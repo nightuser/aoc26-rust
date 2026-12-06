@@ -1,9 +1,10 @@
-use itertools::Itertools;
-use std::collections::HashSet;
 use std::env;
 use std::fs::File;
 use std::io::BufRead;
 use std::io::BufReader;
+
+use hashbrown::HashSet;
+use itertools::Itertools;
 
 fn main() -> anyhow::Result<()> {
     let args = env::args().collect::<Vec<_>>();
