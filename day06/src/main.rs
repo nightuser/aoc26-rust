@@ -8,7 +8,7 @@ use std::mem;
 use hashbrown::HashMap;
 use hashbrown::HashSet;
 
-fn get_dist(neighbors: &HashMap<i32, HashSet<i32>>, start: i32) -> HashMap<i32, i32> {
+fn get_dist(neighbors: &HashMap<i32, Vec<i32>>, start: i32) -> HashMap<i32, i32> {
     let mut dist: HashMap<i32, i32> = HashMap::new();
     let mut queue = VecDeque::new();
     queue.push_back(start);
@@ -61,76 +61,50 @@ fn main() -> anyhow::Result<()> {
     let fname = &args[1];
     let file = File::open(fname)?;
     let reader = BufReader::new(file);
-    let mut neighbors: HashMap<i32, HashSet<i32>> = HashMap::new();
+    let mut neighbors: HashMap<i32, Vec<i32>> = HashMap::new();
     for line in reader.lines() {
         let line = line?;
         let (source, targets) = line.split_once('-').unwrap();
         let source: i32 = source.parse().unwrap();
         for target in targets.split(',') {
             let target: i32 = target.parse().unwrap();
-            neighbors.entry(source).or_default().insert(target);
-            neighbors.entry(target).or_default().insert(source);
+            neighbors.entry(source).or_default().push(target);
+            neighbors.entry(target).or_default().push(source);
         }
     }
 
     let side = i32::isqrt(neighbors.len() as i32);
     assert_eq!(side * side, neighbors.len() as i32);
+    let center_pos = (side - 1) / 2;
 
-    let mut ans1 = None;
     let mut pos: HashMap<i32, (i32, i32)> = HashMap::new();
-    let mut corners = None;
-    for layer in 0.. {
-        if neighbors.len() == 1 {
-            let center = neighbors.drain().next().unwrap().0;
-            pos.insert(center, (layer, layer));
-            ans1 = Some(center);
-            break;
-        }
 
-        let side = i32::isqrt(neighbors.len() as i32);
+    let mut border = neighbors
+        .iter()
+        .filter_map(|(source, targets)| (targets.len() < 4).then_some(*source))
+        .collect::<HashSet<_>>();
+    let mut corners = border
+        .iter()
+        .filter(|&x| neighbors[x].len() == 2)
+        .copied()
+        .collect::<Vec<_>>();
+    let start = *corners.first().unwrap();
+    let dist_d = get_dist(&neighbors, start);
+    corners.sort_unstable_by_key(|corner| dist_d[corner]);
+    corners.reverse();
+    let [_a, b, c, _d] = corners.try_into().unwrap();
+    let dist_b = get_dist(&neighbors, b);
+    let dist_c = get_dist(&neighbors, c);
 
-        let border = neighbors
-            .extract_if(|_, targets| {
-                targets
-                    .iter()
-                    .filter(|&target| !pos.contains_key(target))
-                    .count()
-                    < 4
-            })
-            .collect::<HashMap<_, _>>();
+    let mut next_border: HashSet<i32> = HashSet::new();
+    for layer in 0..center_pos {
+        for &x in border.iter() {
+            for y in neighbors[&x].iter() {
+                if !pos.contains_key(y) && !border.contains(y) {
+                    next_border.insert(*y);
+                }
+            }
 
-        let (a, b, c, d) = corners.unwrap_or_else(|| {
-            let mut corners = border
-                .iter()
-                .filter_map(|(source, targets)| (targets.len() == 2).then_some(*source))
-                .collect::<Vec<_>>();
-            assert_eq!(corners.len(), 4);
-            let start = *corners.first().unwrap();
-            let dist = get_dist(&border, start);
-            corners.sort_unstable_by_key(|corner| dist[corner]);
-            let [a, b, c, d] = corners.try_into().unwrap();
-            (a, b, c, d)
-        });
-
-        let extract_corner = |x| {
-            let next = *border[&x].iter().find(|&y| border.contains_key(y)).unwrap();
-            *border[&next]
-                .iter()
-                .find(|&y| !border.contains_key(y) && !pos.contains_key(y))
-                .unwrap()
-        };
-        corners = Some((
-            extract_corner(a),
-            extract_corner(b),
-            extract_corner(c),
-            extract_corner(d),
-        ));
-
-        let dist_b = get_dist(&border, b);
-        let dist_c = get_dist(&border, c);
-        let dist_d = get_dist(&border, d);
-
-        for x in border.into_keys() {
             let profile = (dist_b[&x] < side, dist_c[&x] < side, dist_d[&x] < side);
             match profile {
                 (true, _, false) => {
@@ -140,20 +114,26 @@ fn main() -> anyhow::Result<()> {
                     pos.insert(x, (layer, layer + side - 1 - dist_c[&x]));
                 }
                 (true, false, true) => {
-                    pos.insert(x, (layer + side - 1, layer + dist_b[&x]));
+                    pos.insert(x, (side - layer - 1, dist_b[&x] - layer));
                 }
                 (false, true, true) => {
-                    pos.insert(x, (layer + dist_c[&x], layer + side - 1));
+                    pos.insert(x, (dist_c[&x] - layer, side - layer - 1));
                 }
                 (true, true, true) => {
-                    assert_eq!(x, d);
-                    pos.insert(x, (layer + side - 1, layer + side - 1));
+                    pos.insert(x, (side - layer - 1, side - layer - 1));
                 }
                 _ => panic!("unknown profile {:?}", profile),
             }
         }
+
+        mem::swap(&mut border, &mut next_border);
+        next_border.clear();
     }
-    println!("part1 = {}", ans1.unwrap());
+
+    assert_eq!(border.len(), 1);
+    let center = border.drain().next().unwrap();
+    pos.insert(center, (center_pos, center_pos));
+    println!("part1 = {}", center);
 
     let (target_pos, goal) = if fname == "in.txt" {
         ([(47, 30), (29, 59), (56, 35)], 2026)
