@@ -142,18 +142,18 @@ fn main() -> anyhow::Result<()> {
     };
 
     let mut data = [pos[&1], pos[&2], pos[&3], pos[&goal]];
-    let mut ans2 = check(&data, &target_pos);
+    let mut goal_pos = check(&data, &target_pos);
     let ops = [swap_x, swap_y, swap_x, mirror, swap_x, swap_y, swap_x];
     for op in ops {
-        if ans2.is_some() {
+        if goal_pos.is_some() {
             break;
         }
         op(&mut data, side);
-        ans2 = check(&data, &target_pos);
+        goal_pos = check(&data, &target_pos);
     }
 
-    let (x, y) = ans2.unwrap();
-    println!("part2 = {},{}", x, y);
+    let (goal_x, goal_y) = goal_pos.unwrap();
+    println!("part2 = {},{}", goal_x, goal_y);
 
     Ok(())
 }
