@@ -1,8 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["day01", "day02", "day03", "day04", "day05", "day06"]
+members = ["day01", "day02", "day03", "day04", "day05", "day06", "day07"]
 
 [workspace.dependencies]
 anyhow = "1.0.105"
 hashbrown = "0.17.2"
 itertools = "0.15.0"
+ndarray  = "0.17.2"
+ndarray-linalg = "0.18.1"
+regex = "1.13.2"

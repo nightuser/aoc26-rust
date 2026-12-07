@@ -41,6 +41,8 @@
                   "rust-docs"
                 ];
               })
+              pkg-config
+              highs
               hyperfine
             ];
           };
