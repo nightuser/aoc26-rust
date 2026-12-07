@@ -1,0 +1,11 @@
+[package]
+name = "day07"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow.workspace = true
+hashbrown.workspace = true
+good_lp = { version = "1.15.3", default-features = false, features = ["highs"] }
+highs = "2.4.0"
+highs-sys = { version = "1.16.0", default-features = false, features = ["discover"] }
