@@ -135,7 +135,7 @@ fn main() -> anyhow::Result<()> {
     pos.insert(center, (center_pos, center_pos));
     println!("part1 = {}", center);
 
-    let (target_pos, goal) = if fname == "in.txt" {
+    let (target_pos, goal) = if fname.ends_with("in.txt") {
         ([(47, 30), (29, 59), (56, 35)], 2026)
     } else {
         ([(11, 20), (10, 22), (12, 20)], 7)
