@@ -387,9 +387,7 @@ impl Board {
                         self.forbid(x, y, Cell::Vert);
                         changes += 1;
                     }
-                }
-
-                if down == NeighborType::Connection {
+                } else if down == NeighborType::Connection {
                     let (next_x, next_y) = self.go_unchecked(x, y + 1, Dir::Down);
                     if x + 1 == next_x && y == next_y {
                         // right
@@ -404,9 +402,7 @@ impl Board {
                         self.forbid(x, y, Cell::Vert);
                         changes += 1;
                     }
-                }
-
-                if left == NeighborType::Connection {
+                } else if left == NeighborType::Connection {
                     let (next_x, next_y) = self.go_unchecked(x - 1, y, Dir::Left);
                     if x + 1 == next_x && y == next_y {
                         // right
@@ -421,9 +417,7 @@ impl Board {
                         self.forbid(x, y, Cell::TypeJ);
                         changes += 1;
                     }
-                }
-
-                if right == NeighborType::Connection {
+                } else if right == NeighborType::Connection {
                     let (next_x, next_y) = self.go_unchecked(x + 1, y, Dir::Right);
                     if x == next_x + 1 && y == next_y {
                         // left
